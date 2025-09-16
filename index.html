@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basstocks - Virtual Stock Trading</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #131722;
+            --secondary-bg: #1e222d;
+            --tertiary-bg: #2a2e39;
+            --primary-text: #d1d4dc;
+            --secondary-text: #9ca2b3;
+            --accent-green: #16c784;
+            --accent-red: #ea3943;
+            --accent-blue: #3861fb;
+            --border-color: #363c4e;
+            --header-height: 50px;
+            --sidebar-width: 240px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--secondary-bg);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            color: var(--primary-text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-blue);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .balance {
+            background-color: var(--tertiary-bg);
+            padding: 5px 12px;
+            border-radius: 4px;
+            margin-right: 15px;
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+
+        .user-name {
+            font-weight: 500;
+            margin-right: 15px;
+        }
+
+        .auth-buttons button {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 10px;
+            transition: all 0.2s;
+        }
+
+        .auth-buttons button:hover {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--secondary-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            overflow-y: auto;
+            height: calc(100vh - var(--header-height));
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section h3 {
+            padding: 0 20px;
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-list {
+            list-style: none;
+        }
+
+        .sidebar-list li {
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-list li:hover {
+            background-color: var(--tertiary-bg);
+        }
+
+        .sidebar-list li.active {
+            background-color: var(--tertiary-bg);
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .sidebar-list li i {
+            margin-right: 10px;
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+
+        .chart-container {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            height: 450px;
+            position: relative;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .chart-actions {
+            display: flex;
+        }
+
+        .chart-actions button {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 10px;
+            transition: all 0.2s;
+        }
+
+        .chart-actions button:hover {
+            background-color: var(--tertiary-bg);
+        }
+
+        /* Trading Panel */
+        .trading-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .buy-section, .sell-section {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+        }
+
+        .buy-section .section-title {
+            color: var(--accent-green);
+        }
+
+        .sell-section .section-title {
+            color: var(--accent-red);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--tertiary-bg);
+            color: var(--primary-text);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-buy, .btn-sell {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-buy {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        .btn-sell {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        .btn-buy:hover, .btn-sell:hover {
+            opacity: 0.9;
+        }
+
+        /* Tables */
+        .table-container {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .table-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            font-weight: 500;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: var(--tertiary-bg);
+        }
+
+        .positive {
+            color: var(--accent-green);
+        }
+
+        .negative {
+            color: var(--accent-red);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--secondary-bg);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-section h3, .sidebar-list li span {
+                display: none;
+            }
+            
+            .sidebar-list li {
+                justify-content: center;
+            }
+            
+            .sidebar-list li i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .trading-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Authentication Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .modal-subtitle {
+            color: var(--secondary-text);
+            font-size: 0.9rem;
+        }
+
+        .modal-form {
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            padding: 10px 20px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-cancel {
+            background: none;
+            color: var(--primary-text);
+            margin-right: 10px;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        /* Utility Classes */
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <span>Basstocks</span>
+        </div>
+        
+        <nav>
+            <ul>
+                <li><a href="#" class="active">Dashboard</a></li>
+                <li><a href="#" id="watchlist-link">Watchlist</a></li>
+                <li><a href="#" id="screener-link">Screener</a></li>
+                <li><a href="https://github.com/bassam9nb" target="_blank">Portfolio</a></li>
+                <li><a href="https://www.tradingnews.com/" target="_blank">News</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-info">
+            <div class="balance">$10,000.00</div>
+            <div class="user-name">Welcome, User!</div>
+            <div class="auth-buttons">
+                <button id="login-btn">Login</button>
+                <button id="signup-btn">Sign Up</button>
+                <button id="logout-btn" class="hidden">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3>Watchlist</h3>
+                <ul class="sidebar-list" id="watchlist-items">
+                    <li class="active"><i class="fas fa-apple-alt"></i> <span>AAPL</span></li>
+                    <li><i class="fab fa-google"></i> <span>GOOGL</span></li>
+                    <li><i class="fab fa-microsoft"></i> <span>MSFT</span></li>
+                    <li><i class="fas fa-shopping-bag"></i> <span>AMZN</span></li>
+                    <li><i class="fas fa-car"></i> <span>TSLA</span></li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Popular Stocks</h3>
+                <ul class="sidebar-list">
+                    <li><i class="fab fa-facebook"></i> <span>META</span></li>
+                    <li><i class="fas fa-microchip"></i> <span>NVDA</span></li>
+                    <li><i class="fas fa-credit-card"></i> <span>V</span></li>
+                    <li><i class="fas fa-store"></i> <span>WMT</span></li>
+                    <li><i class="fas fa-pills"></i> <span>PG</span></li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Indices</h3>
+                <ul class="sidebar-list">
+                    <li><i class="fas fa-chart-line"></i> <span>S&P 500</span></li>
+                    <li><i class="fas fa-chart-area"></i> <span>DOW JONES</span></li>
+                    <li><i class="fas fa-chart-bar"></i> <span>NASDAQ</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chart Container -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">AAPL - Apple Inc.</div>
+                    <div class="chart-actions">
+                        <button>1D</button>
+                        <button>1W</button>
+                        <button>1M</button>
+                        <button>3M</button>
+                        <button>1Y</button>
+                    </div>
+                </div>
+                <!-- TradingView Widget -->
+                <div class="tradingview-widget-container">
+                    <div id="tradingview-chart" style="height: 100%;"></div>
+                    <div class="tradingview-widget-copyright">
+                        <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">
+                            <span class="blue-text">Track all markets on TradingView</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trading Panel -->
+            <div class="trading-panel">
+                <div class="buy-section">
+                    <div class="section-title">
+                        <i class="fas fa-arrow-up"></i> Buy Stock
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-symbol">Symbol</label>
+                        <select id="buy-symbol">
+                            <option value="AAPL">AAPL - Apple Inc.</option>
+                            <option value="GOOGL">GOOGL - Alphabet Inc.</option>
+                            <option value="MSFT">MSFT - Microsoft Corp.</option>
+                            <option value="AMZN">AMZN - Amazon.com Inc.</option>
+                            <option value="TSLA">TSLA - Tesla Inc.</option>
+                            <option value="META">META - Meta Platforms Inc.</option>
+                            <option value="NVDA">NVDA - NVIDIA Corp.</option>
+                            <option value="V">V - Visa Inc.</option>
+                            <option value="WMT">WMT - Walmart Inc.</option>
+                            <option value="PG">PG - Procter & Gamble Co.</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-quantity">Quantity</label>
+                        <input type="number" id="buy-quantity" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-price">Price per Share</label>
+                        <input type="number" id="buy-price" step="0.01" value="150.25" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-total">Total Cost</label>
+                        <input type="text" id="buy-total" value="$150.25" readonly>
+                    </div>
+                    <button class="btn-buy" id="btn-buy">Buy</button>
+                </div>
+
+                <div class="sell-section">
+                    <div class="section-title">
+                        <i class="fas fa-arrow-down"></i> Sell Stock
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-symbol">Symbol</label>
+                        <select id="sell-symbol">
+                            <option value="">-- Select Stock --</option>
+                            <option value="AAPL">AAPL - Apple Inc. (5 shares)</option>
+                            <option value="MSFT">MSFT - Microsoft Corp. (3 shares)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-quantity">Quantity</label>
+                        <input type="number" id="sell-quantity" min="1" value="1" max="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-price">Price per Share</label>
+                        <input type="number" id="sell-price" step="0.01" value="150.25" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-total">Total Return</label>
+                        <input type="text" id="sell-total" value="$150.25" readonly>
+                    </div>
+                    <button class="btn-sell" id="btn-sell">Sell</button>
+                </div>
+            </div>
+
+            <!-- Portfolio Table -->
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Your Portfolio</div>
+                    <button>Export</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Name</th>
+                            <th>Shares</th>
+                            <th>Avg Price</th>
+                            <th>Current Price</th>
+                            <th>Change</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>AAPL</td>
+                            <td>Apple Inc.</td>
+                            <td>5</td>
+                            <td>$145.30</td>
+                            <td>$150.25</td>
+                            <td class="positive">+3.41%</td>
+                            <td>$751.25</td>
+                        </tr>
+                        <tr>
+                            <td>MSFT</td>
+                            <td>Microsoft Corp.</td>
+                            <td>3</td>
+                            <td>$255.75</td>
+                            <td>$260.42</td>
+                            <td class="positive">+1.83%</td>
+                            <td>$781.26</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Transaction History</div>
+                    <button>Download</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Symbol</th>
+                            <th>Shares</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Jun 15, 2023 10:23 AM</td>
+                            <td>BUY</td>
+                            <td>AAPL</td>
+                            <td>5</td>
+                            <td>$145.30</td>
+                            <td>$726.50</td>
+                        </tr>
+                        <tr>
+                            <td>Jun 10, 2023 02:45 PM</td>
+                            <td>BUY</td>
+                            <td>MSFT</td>
+                            <td>3</td>
+                            <td>$255.75</td>
+                            <td>$767.25</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 | Powered by Bassam & Co.</p>
+    </footer>
+
+    <!-- Authentication Modals -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Login to Your Account</div>
+                <div class="modal-subtitle">Welcome back to Basstocks</div>
+            </div>
+            <div class="modal-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="login-cancel">Cancel</button>
+                <button class="btn-submit" id="login-submit">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="signup-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Create an Account</div>
+                <div class="modal-subtitle">Join Basstocks to start virtual trading</div>
+            </div>
+            <div class="modal-form">
+                <div class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input type="text" id="signup-name" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">Email</label>
+                    <input type="email" id="signup-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" placeholder="Create a password">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="signup-cancel">Cancel</button>
+                <button class="btn-submit" id="signup-submit">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TradingView Script -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    
+    <script>
+        // DOM Elements
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loginModal = document.getElementById('login-modal');
+        const signupModal = document.getElementById('signup-modal');
+        const loginCancel = document.getElementById('login-cancel');
+        const signupCancel = document.getElementById('signup-cancel');
+        const loginSubmit = document.getElementById('login-submit');
+        const signupSubmit = document.getElementById('signup-submit');
+        const buyBtn = document.getElementById('btn-buy');
+        const sellBtn = document.getElementById('btn-sell');
+        const watchlistLink = document.getElementById('watchlist-link');
+        const screenerLink = document.getElementById('screener-link');
+        const watchlistItems = document.getElementById('watchlist-items').querySelectorAll('li');
+        
+        // Sample stock data
+        const stockData = {
+            'AAPL': { name: 'Apple Inc.', price: 150.25, change: 3.41 },
+            'GOOGL': { name: 'Alphabet Inc.', price: 125.75, change: 1.23 },
+            'MSFT': { name: 'Microsoft Corp.', price: 260.42, change: 1.83 },
+            'AMZN': { name: 'Amazon.com Inc.', price: 128.45, change: -0.56 },
+            'TSLA': { name: 'Tesla Inc.', price: 245.67, change: 2.89 },
+            'META': { name: 'Meta Platforms Inc.', price: 285.33, change: -1.22 },
+            'NVDA': { name: 'NVIDIA Corp.', price: 420.69, change: 4.20 },
+            'V': { name: 'Visa Inc.', price: 230.12, change: 0.75 },
+            'WMT': { name: 'Walmart Inc.', price: 150.89, change: -0.34 },
+            'PG': { name: 'Procter & Gamble Co.', price: 145.67, change: 0.92 }
+        };
+
+        // User data
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let portfolio = JSON.parse(localStorage.getItem('portfolio')) || {
+            balance: 10000,
+            stocks: {
+                'AAPL': { shares: 5, avgPrice: 145.30 },
+                'MSFT': { shares: 3, avgPrice: 255.75 }
+            }
+        };
+
+        // Initialize TradingView Chart
+        function initTradingViewChart(symbol = 'AAPL') {
+            new TradingView.widget({
+                "autosize": true,
+                "symbol": `NASDAQ:${symbol}`,
+                "interval": "D",
+                "timezone": "Etc/UTC",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "toolbar_bg": "#131722",
+                "enable_publishing": false,
+                "hide_top_toolbar": true,
+                "hide_legend": true,
+                "save_image": false,
+                "container_id": "tradingview-chart",
+                "studies_overrides": {},
+                "overrides": {
+                    "mainSeriesProperties.candleStyle.upColor": "#16c784",
+                    "mainSeriesProperties.candleStyle.downColor": "#ea3943",
+                    "mainSeriesProperties.candleStyle.wickUpColor": "#16c784",
+                    "mainSeriesProperties.candleStyle.wickDownColor": "#ea3943"
+                }
+            });
+        }
+
+        // Initialize the application
+        function initApp() {
+            // Check if user is logged in
+            const loggedInUser = localStorage.getItem('currentUser');
+            if (loggedInUser) {
+                currentUser = JSON.parse(loggedInUser);
+                updateUIForUser();
+            }
+            
+            // Initialize chart
+            initTradingViewChart();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Update stock prices periodically
+            setInterval(updateStockPrices, 5000);
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Auth buttons
+            loginBtn.addEventListener('click', () => loginModal.style.display = 'flex');
+            signupBtn.addEventListener('click', () => signupModal.style.display = 'flex');
+            logoutBtn.addEventListener('click', handleLogout);
+            
+            // Modal buttons
+            loginCancel.addEventListener('click', () => loginModal.style.display = 'none');
+            signupCancel.addEventListener('click', () => signupModal.style.display = 'none');
+            loginSubmit.addEventListener('click', handleLogin);
+            signupSubmit.addEventListener('click', handleSignup);
+            
+            // Trading buttons
+            buyBtn.addEventListener('click', handleBuy);
+            sellBtn.addEventListener('click', handleSell);
+            
+            // Navigation
+            watchlistLink.addEventListener('click', showWatchlist);
+            screenerLink.addEventListener('click', showScreener);
+            
+            // Watchlist items
+            watchlistItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    // Remove active class from all items
+                    watchlistItems.forEach(i => i.classList.remove('active'));
+                    // Add active class to clicked item
+                    item.classList.add('active');
+                    
+                    // Get symbol from span text
+                    const symbol = item.querySelector('span').textContent;
+                    
+                    // Update chart
+                    initTradingViewChart(symbol);
+                    
+                    // Update buy/sell forms
+                    document.getElementById('buy-symbol').value = symbol;
+                    document.getElementById('sell-symbol').value = symbol;
+                    updatePriceDisplay(symbol);
+                });
+            });
+            
+            // Buy symbol change
+            document.getElementById('buy-symbol').addEventListener('change', function() {
+                updatePriceDisplay(this.value);
+            });
+            
+            // Sell symbol change
+            document.getElementById('sell-symbol').addEventListener('change', function() {
+                updatePriceDisplay(this.value);
+            });
+            
+            // Quantity change
+            document.getElementById('buy-quantity').addEventListener('input', updateTotalCost);
+            document.getElementById('sell-quantity').addEventListener('input', updateTotalCost);
+        }
+
+        // Handle login
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Simple validation
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+            
+            // Check if user exists
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                updateUIForUser();
+                loginModal.style.display = 'none';
+                
+                // Clear form
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                alert('Invalid email or password');
+            }
+        }
+
+        // Handle signup
+        function handleSignup() {
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            
+            // Simple validation
+            if (!name || !email || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            // Check if user already exists
+            if (users.some(u => u.email === email)) {
+                alert('User with this email already exists');
+                return;
+            }
+            
+            // Create new user
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            updateUIForUser();
+            signupModal.style.display = 'none';
+            
+            // Clear form
+            document.getElementById('signup-name').value = '';
+            document.getElementById('signup-email').value = '';
+            document.getElementById('signup-password').value = '';
+        }
+
+        // Handle logout
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUIForUser();
+        }
+
+        // Handle buy
+        function handleBuy() {
+            if (!currentUser) {
+                alert('Please login to buy stocks');
+                loginModal.style.display = 'flex';
+                return;
+            }
+            
+            const symbol = document.getElementById('buy-symbol').value;
+            const quantity = parseInt(document.getElementById('buy-quantity').value);
+            const price = stockData[symbol].price;
+            const total = quantity * price;
+            
+            if (total > portfolio.balance) {
+                alert('Insufficient funds');
+                return;
+            }
+            
+            // Update portfolio
+            portfolio.balance -= total;
+            
+            if (portfolio.stocks[symbol]) {
+                const existingShares = portfolio.stocks[symbol].shares;
+                const existingAvg = portfolio.stocks[symbol].avgPrice;
+                const newAvg = ((existingShares * existingAvg) + (quantity * price)) / (existingShares + quantity);
+                
+                portfolio.stocks[symbol].shares += quantity;
+                portfolio.stocks[symbol].avgPrice = newAvg;
+            } else {
+                portfolio.stocks[symbol] = {
+                    shares: quantity,
+                    avgPrice: price
+                };
+            }
+            
+            // Add transaction
+            transactions.push({
+                date: new Date().toLocaleString(),
+                type: 'BUY',
+                user: currentUser.name,
+                symbol,
+                shares: quantity,
+                price,
+                total
+            });
+            
+            // Update local storage
+            localStorage.setItem('portfolio', JSON.stringify(portfolio));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            
+            // Update UI
+            updatePortfolioDisplay();
+            updateTransactionHistory();
+            updateBalanceDisplay();
+            
+            alert(`Successfully bought ${quantity} shares of ${symbol} for $${total.toFixed(2)}`);
+        }
+
+        // Handle sell
+        function handleSell() {
+            if (!currentUser) {
+                alert('Please login to sell stocks');
+                loginModal.style.display = 'flex';
+                return;
+            }
+            
+            const symbol = document.getElementById('sell-symbol').value;
+            const quantity = parseInt(document.getElementById('sell-quantity').value);
+            
+            if (!portfolio.stocks[symbol] || portfolio.stocks[symbol].shares < quantity) {
+                alert('Not enough shares to sell');
+                return;
+            }
+            
+            const price = stockData[symbol].price;
+            const total = quantity * price;
+            
+            // Update portfolio
+            portfolio.balance += total;
+            portfolio.stocks[symbol].shares -= quantity;
+            
+            if (portfolio.stocks[symbol].shares === 0) {
+                delete portfolio.stocks[symbol];
+            }
+            
+            // Add transaction
+            transactions.push({
+                date: new Date().toLocaleString(),
+                type: 'SELL',
+                user: currentUser.name,
+                symbol,
+                shares: quantity,
+                price,
+                total
+            });
+            
+            // Update local storage
+            localStorage.setItem('portfolio', JSON.stringify(portfolio));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            
+            // Update UI
+            updatePortfolioDisplay();
+            updateTransactionHistory();
+            updateBalanceDisplay();
+            updateSellOptions();
+            
+            alert(`Successfully sold ${quantity} shares of ${symbol} for $${total.toFixed(2)}`);
+        }
+
+        // Update UI for user state
+        function updateUIForUser() {
+            if (currentUser) {
+                document.querySelector('.user-name').textContent = `Welcome, ${currentUser.name}!`;
+                loginBtn.classList.add('hidden');
+                signupBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                document.querySelector('.user-name').textContent = 'Welcome, Guest!';
+                loginBtn.classList.remove('hidden');
+                signupBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+            
+            updateBalanceDisplay();
+            updatePortfolioDisplay();
+            updateTransactionHistory();
+            updateSellOptions();
+        }
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            document.querySelector('.balance').textContent = `$${portfolio.balance.toFixed(2)}`;
+        }
+
+        // Update portfolio display
+        function updatePortfolioDisplay() {
+            // This would update the portfolio table with current data
+            // In a real app, this would be more complex
+            console.log('Portfolio updated');
+        }
+
+        // Update transaction history
+        function updateTransactionHistory() {
+            // This would update the transaction history table
+            console.log('Transaction history updated');
+        }
+
+        // Update sell options based on portfolio
+        function updateSellOptions() {
+            const sellSymbolSelect = document.getElementById('sell-symbol');
+            sellSymbolSelect.innerHTML = '<option value="">-- Select Stock --</option>';
+            
+            for (const symbol in portfolio.stocks) {
+                if (portfolio.stocks[symbol].shares > 0) {
+                    const option = document.createElement('option');
+                    option.value = symbol;
+                    option.textContent = `${symbol} - ${stockData[symbol].name} (${portfolio.stocks[symbol].shares} shares)`;
+                    sellSymbolSelect.appendChild(option);
+                }
+            }
+            
+            // Set max quantity for selected stock
+            if (sellSymbolSelect.value) {
+                const selectedSymbol = sellSymbolSelect.value;
+                document.getElementById('sell-quantity').max = portfolio.stocks[selectedSymbol].shares;
+            }
+        }
+
+        // Update price display for buy/sell forms
+        function updatePriceDisplay(symbol) {
+            const price = stockData[symbol].price;
+            document.getElementById('buy-price').value = price.toFixed(2);
+            document.getElementById('sell-price').value = price.toFixed(2);
+            updateTotalCost();
+        }
+
+        // Update total cost based on quantity and price
+        function updateTotalCost() {
+            const buyQuantity = parseInt(document.getElementById('buy-quantity').value) || 0;
+            const sellQuantity = parseInt(document.getElementById('sell-quantity').value) || 0;
+            const buyPrice = parseFloat(document.getElementById('buy-price').value) || 0;
+            const sellPrice = parseFloat(document.getElementById('sell-price').value) || 0;
+            
+            document.getElementById('buy-total').value = `$${(buyQuantity * buyPrice).toFixed(2)}`;
+            document.getElementById('sell-total').value = `$${(sellQuantity * sellPrice).toFixed(2)}`;
+        }
+
+        // Update stock prices randomly to simulate market changes
+        function updateStockPrices() {
+            for (const symbol in stockData) {
+                const changePercent = (Math.random() - 0.5) * 2;
+                const currentPrice = stockData[symbol].price;
+                const newPrice = currentPrice * (1 + changePercent / 100);
+                
+                stockData[symbol].price = parseFloat(newPrice.toFixed(2));
+                stockData[symbol].change = parseFloat(changePercent.toFixed(2));
+            }
+            
+            // Update UI if the current symbol is selected
+            const currentSymbol = document.getElementById('buy-symbol').value;
+            updatePriceDisplay(currentSymbol);
+        }
+
+        // Show watchlist view
+        function showWatchlist(e) {
+            e.preventDefault();
+            alert('Watchlist view would be shown here');
+            // In a real app, this would switch to a different view
+        }
+
+        // Show screener view
+        function showScreener(e) {
+            e.preventDefault();
+            alert('Stock screener would be shown here');
+            // In a real app, this would switch to a different view
+        }
+
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
